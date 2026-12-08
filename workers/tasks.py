@@ -99,3 +99,22 @@ def summarize_edition(self, edition_id: int):
     except Exception as exc:
         logger.exception("summarize_edition failed for edition %d: %s", edition_id, exc)
         raise self.retry(exc=exc)
+
+
+@app.task(time_limit=60, soft_time_limit=45)
+def check_collection():
+    """Avisa no Telegram quando passa dia útil sem edição salva (coleta parada de 26/11 a 01/12/2026)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import func, select
+
+    from database import get_session
+    from database.models import Edition
+    from workers.collection_health import check
+
+    with get_session() as session:
+        last = session.scalar(select(func.max(Edition.pub_date)))
+    today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    return check(last, today)
+

@@ -29,4 +29,9 @@ app.conf.beat_schedule = {
         "task": "workers.tasks.scrape_today",
         "schedule": crontab(hour=10, minute=0, day_of_week="mon-fri"),
     },
+    # Alarme de coleta parada: 18h no fuso da app (America/Sao_Paulo), depois da coleta e das novas tentativas
+    "check-collection-daily": {
+        "task": "workers.tasks.check_collection",
+        "schedule": crontab(hour=18, minute=0, day_of_week="mon-fri"),
+    },
 }
