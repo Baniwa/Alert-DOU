@@ -68,8 +68,10 @@ class TestSearchAuditLog:
             with caplog.at_level(logging.INFO, logger="api.routes"):
                 client.get("/summaries/search?q=123.456.789-09")
 
-        assert "123.456.789-09" not in caplog.text
-        assert "[CPF]" in caplog.text
+        # Só o log da app: o cliente HTTP de teste passou a registrar a URL da requisição em INFO.
+        app_log = "\n".join(r.getMessage() for r in caplog.records if r.name == "api.routes")
+        assert "123.456.789-09" not in app_log
+        assert "[CPF]" in app_log
 
 
 class TestSummaryWithoutGeneration:
