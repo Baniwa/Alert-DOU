@@ -122,7 +122,7 @@ Every endpoint is rate limited per IP, from 3 per hour (backfill) to 60 per minu
 ## Security
 
 - PDF downloads only from an allowlist of `in.gov.br` hosts, HTTPS, default port (SSRF)
-- CPFs are replaced with `[CPF]` in request logs
+- CPFs are replaced with `[CPF]` in request logs, and nginx (`ops/nginx.conf`) and Postgres log neither the query string nor the text of a failed query
 - `X-Content-Type-Options`, `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Permissions-Policy`, `Referrer-Policy`, and HSTS in production
 - Request bodies over 64 KB are rejected
 - The translation prompt tells the model to ignore instructions inside the text

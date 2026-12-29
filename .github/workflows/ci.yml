@@ -10,6 +10,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  logs-without-cpf:
+    name: Logs — no CPF in nginx and Postgres
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && POSTGRES_PASSWORD=test bash ops/check-logs.sh
+
   test-backend:
     name: Backend — tests + security scan
     runs-on: ubuntu-latest
