@@ -8,6 +8,7 @@ from playwright_stealth import Stealth
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from database import Edition, get_session
+from scraper import inlabs
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,18 @@ JOURNAL_LIST_URL = "https://pesquisa.in.gov.br/imprensa/core/jornalList.action"
 
 
 def fetch_dou_today(since: date | None = None, debug: bool = False) -> list[dict]:
+    """Editions of one day: INLABS when there is an account configured, the search page otherwise
+    or when INLABS fails."""
     target_date = since or date.today()
+    if inlabs.enabled():
+        try:
+            return inlabs.fetch_editions(target_date)
+        except Exception as e:
+            logger.error(f"INLABS falhou, usando a página de busca: {e}")
+    return _fetch_from_search_page(target_date, debug)
+
+
+def _fetch_from_search_page(target_date: date, debug: bool = False) -> list[dict]:
     logger.info(f"Buscando edições do DOU para {target_date.isoformat()}...")
 
     try:
